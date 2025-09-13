@@ -12,46 +12,54 @@ class PopupManager {
 
   cacheElements() {
     this.elements = {
-      enableToggle: document.getElementById('enableToggle'),
-      admitDelay: document.getElementById('admitDelay'),
-      whitelistDomains: document.getElementById('whitelistDomains'),
-      blacklistNames: document.getElementById('blacklistNames'),
-      saveSettings: document.getElementById('saveSettings'),
-      resetSettings: document.getElementById('resetSettings'),
-      helpLink: document.getElementById('helpLink'),
-      reportIssue: document.getElementById('reportIssue')
+      enableToggle: document.getElementById("enableToggle"),
+      admitDelay: document.getElementById("admitDelay"),
+      whitelistDomains: document.getElementById("whitelistDomains"),
+      blacklistNames: document.getElementById("blacklistNames"),
+      saveSettings: document.getElementById("saveSettings"),
+      resetSettings: document.getElementById("resetSettings"),
+      helpLink: document.getElementById("helpLink"),
+      reportIssue: document.getElementById("reportIssue"),
+      startInstantMeeting: document.getElementById("startInstantMeeting"),
     };
   }
 
   attachEventListeners() {
-    this.elements.enableToggle.addEventListener('change', () => {
+    this.elements.enableToggle.addEventListener("change", () => {
       this.toggleAutoAdmit();
     });
 
-    this.elements.saveSettings.addEventListener('click', () => {
+    this.elements.saveSettings.addEventListener("click", () => {
       this.saveSettings();
     });
 
-    this.elements.resetSettings.addEventListener('click', () => {
+    this.elements.resetSettings.addEventListener("click", () => {
       this.resetSettings();
     });
 
-    this.elements.helpLink.addEventListener('click', (e) => {
+    this.elements.helpLink.addEventListener("click", (e) => {
       e.preventDefault();
       this.showHelp();
     });
 
-    this.elements.reportIssue.addEventListener('click', (e) => {
+    this.elements.reportIssue.addEventListener("click", (e) => {
       e.preventDefault();
       this.reportIssue();
     });
 
-    [this.elements.admitDelay, this.elements.whitelistDomains, this.elements.blacklistNames]
-      .forEach(element => {
-        element.addEventListener('input', () => {
-          this.markUnsaved();
-        });
+    this.elements.startInstantMeeting.addEventListener("click", () => {
+      this.startInstantMeeting();
+    });
+
+    [
+      this.elements.admitDelay,
+      this.elements.whitelistDomains,
+      this.elements.blacklistNames,
+    ].forEach((element) => {
+      element.addEventListener("input", () => {
+        this.markUnsaved();
       });
+    });
   }
 
   async loadSettings() {
@@ -59,13 +67,13 @@ class PopupManager {
       enabled: true,
       admitDelay: 1000,
       whitelistDomains: [],
-      blacklistNames: []
+      blacklistNames: [],
     });
 
     this.elements.enableToggle.checked = settings.enabled;
     this.elements.admitDelay.value = settings.admitDelay;
-    this.elements.whitelistDomains.value = settings.whitelistDomains.join('\n');
-    this.elements.blacklistNames.value = settings.blacklistNames.join('\n');
+    this.elements.whitelistDomains.value = settings.whitelistDomains.join("\n");
+    this.elements.blacklistNames.value = settings.blacklistNames.join("\n");
 
     this.markSaved();
   }
@@ -80,61 +88,66 @@ class PopupManager {
     const settings = {
       enabled: this.elements.enableToggle.checked,
       admitDelay: parseInt(this.elements.admitDelay.value, 10),
-      whitelistDomains: this.parseTextareaLines(this.elements.whitelistDomains.value),
-      blacklistNames: this.parseTextareaLines(this.elements.blacklistNames.value)
+      whitelistDomains: this.parseTextareaLines(
+        this.elements.whitelistDomains.value
+      ),
+      blacklistNames: this.parseTextareaLines(
+        this.elements.blacklistNames.value
+      ),
     };
 
     if (settings.admitDelay < 100 || settings.admitDelay > 10000) {
-      this.showError('Admit delay must be between 100 and 10000 milliseconds');
+      this.showError("Admit delay must be between 100 and 10000 milliseconds");
       return;
     }
 
     await chrome.storage.sync.set(settings);
     this.markSaved();
-    this.showSuccess('Settings saved successfully!');
+    this.showSuccess("Settings saved successfully!");
   }
 
   async resetSettings() {
-    if (!confirm('Reset all settings to defaults?')) return;
+    if (!confirm("Reset all settings to defaults?")) return;
 
     const defaultSettings = {
       enabled: true,
       admitDelay: 1000,
       whitelistDomains: [],
-      blacklistNames: []
+      blacklistNames: [],
     };
 
     await chrome.storage.sync.set(defaultSettings);
     await this.loadSettings();
-    this.showSuccess('Settings reset to defaults');
+    this.showSuccess("Settings reset to defaults");
   }
 
   parseTextareaLines(text) {
-    return text.split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0);
+    return text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
   }
 
   markUnsaved() {
-    this.elements.saveSettings.style.background = '#f57c00';
-    this.elements.saveSettings.textContent = 'Save Changes';
+    this.elements.saveSettings.style.background = "#f57c00";
+    this.elements.saveSettings.textContent = "Save Changes";
   }
 
   markSaved() {
-    this.elements.saveSettings.style.background = '#1a73e8';
-    this.elements.saveSettings.textContent = 'Save Settings';
+    this.elements.saveSettings.style.background = "#1a73e8";
+    this.elements.saveSettings.textContent = "Save Settings";
   }
 
   showSuccess(message) {
-    this.showToast(message, 'success');
+    this.showToast(message, "success");
   }
 
   showError(message) {
-    this.showToast(message, 'error');
+    this.showToast(message, "error");
   }
 
   showToast(message, type) {
-    const toast = document.createElement('div');
+    const toast = document.createElement("div");
     toast.className = `toast toast-${type}`;
     toast.textContent = message;
     toast.style.cssText = `
@@ -142,7 +155,7 @@ class PopupManager {
       top: 10px;
       right: 10px;
       padding: 12px 16px;
-      background: ${type === 'success' ? '#34a853' : '#ea4335'};
+      background: ${type === "success" ? "#34a853" : "#ea4335"};
       color: white;
       border-radius: 4px;
       font-size: 14px;
@@ -153,7 +166,7 @@ class PopupManager {
     document.body.appendChild(toast);
 
     setTimeout(() => {
-      toast.style.animation = 'slideOut 0.3s ease forwards';
+      toast.style.animation = "slideOut 0.3s ease forwards";
       setTimeout(() => document.body.removeChild(toast), 300);
     }, 3000);
   }
@@ -179,8 +192,44 @@ The extension works only on meet.google.com pages.
   }
 
   reportIssue() {
-    const issueUrl = 'https://github.com/quangvo09/meet-auto-admit-ext/issues';
+    const issueUrl = "https://github.com/quangvo09/meet-auto-admit-ext/issues";
     chrome.tabs.create({ url: issueUrl });
+  }
+
+  async startInstantMeeting() {
+    try {
+      this.elements.startInstantMeeting.disabled = true;
+      this.elements.startInstantMeeting.textContent = "⏳ Starting...";
+
+      const response = await fetch("https://meet.google.com/new", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        mode: "cors",
+      });
+
+      if (response.ok) {
+        const url = response.url;
+        this.currentMeetingLink = url;
+
+        await navigator.clipboard.writeText(url);
+        chrome.tabs.create({ url });
+
+        this.showSuccess("Meeting started! Link copied to clipboard.");
+      } else {
+        const meetingUrl = "https://meet.google.com/new";
+        chrome.tabs.create({ url: meetingUrl });
+        this.showSuccess("Meeting page opened. Copy link manually when ready.");
+      }
+    } catch (error) {
+      const meetingUrl = "https://meet.google.com/new";
+      chrome.tabs.create({ url: meetingUrl });
+      this.showSuccess("Meeting page opened. Copy link manually when ready.");
+    } finally {
+      this.elements.startInstantMeeting.disabled = false;
+      this.elements.startInstantMeeting.textContent = "Start Meeting";
+    }
   }
 }
 
@@ -195,13 +244,13 @@ const addCSS = () => {
       to { transform: translateX(100%); opacity: 0; }
     }
   `;
-  
-  const style = document.createElement('style');
+
+  const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   addCSS();
   new PopupManager();
 });

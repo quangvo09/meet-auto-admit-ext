@@ -223,3 +223,30 @@ input:checked + .slider:before {
 .help a:hover {
   text-decoration: underline;
 }
+
+.instant-meeting {
+  margin-top: 12px;
+  display: flex;
+}
+
+.btn-instant {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #34a853;
+  color: white;
+}
+
+.btn-instant:hover {
+  background: #2d8f47;
+}
+
+.btn-instant:disabled {
+  background: #9aa0a6;
+  cursor: not-allowed;
+}
