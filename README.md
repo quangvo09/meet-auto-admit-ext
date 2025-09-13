@@ -156,9 +156,8 @@ MIT License - see LICENSE file for details
 
 ## Support
 
-- **Issues**: Report bugs on [GitHub Issues](https://github.com/your-username/meet-auto-admit-ext/issues)
+- **Issues**: Report bugs on [GitHub Issues](https://github.com/quangvo09/meet-auto-admit-ext/issues)
 - **Feature Requests**: Submit via GitHub Issues with enhancement label
-- **Security Issues**: Email directly to [security@example.com]
 
 ## Changelog
 

@@ -22,12 +22,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/meet-auto-admit-ext.git"
+    "url": "https://github.com/quangvo09/meet-auto-admit-ext.git"
   },
   "bugs": {
-    "url": "https://github.com/your-username/meet-auto-admit-ext/issues"
+    "url": "https://github.com/quangvo09/meet-auto-admit-ext/issues"
   },
-  "homepage": "https://github.com/your-username/meet-auto-admit-ext#readme",
+  "homepage": "https://github.com/quangvo09/meet-auto-admit-ext#readme",
   "engines": {
     "node": ">=14.0.0"
   },

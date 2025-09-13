@@ -13,8 +13,6 @@ class PopupManager {
   cacheElements() {
     this.elements = {
       enableToggle: document.getElementById('enableToggle'),
-      statusIndicator: document.getElementById('statusIndicator'),
-      statusText: document.getElementById('statusText'),
       admitDelay: document.getElementById('admitDelay'),
       whitelistDomains: document.getElementById('whitelistDomains'),
       blacklistNames: document.getElementById('blacklistNames'),
@@ -69,20 +67,13 @@ class PopupManager {
     this.elements.whitelistDomains.value = settings.whitelistDomains.join('\n');
     this.elements.blacklistNames.value = settings.blacklistNames.join('\n');
 
-    this.updateStatus(settings.enabled);
     this.markSaved();
   }
 
   async toggleAutoAdmit() {
     const enabled = this.elements.enableToggle.checked;
     await chrome.storage.sync.set({ enabled });
-    this.updateStatus(enabled);
     this.markUnsaved();
-  }
-
-  updateStatus(enabled) {
-    this.elements.statusText.textContent = enabled ? 'Enabled' : 'Disabled';
-    this.elements.statusIndicator.classList.toggle('active', enabled);
   }
 
   async saveSettings() {
@@ -188,7 +179,7 @@ The extension works only on meet.google.com pages.
   }
 
   reportIssue() {
-    const issueUrl = 'https://github.com/your-username/meet-auto-admit-ext/issues';
+    const issueUrl = 'https://github.com/quangvo09/meet-auto-admit-ext/issues';
     chrome.tabs.create({ url: issueUrl });
   }
 }

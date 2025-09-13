@@ -19,9 +19,9 @@ class MeetAutoAdmit {
       enabled: true,
       admitDelay: 1000,
       whitelistDomains: [],
-      blacklistNames: []
+      blacklistNames: [],
     });
-    
+
     this.isEnabled = result.enabled;
     this.admitDelay = result.admitDelay;
     this.whitelistDomains = result.whitelistDomains;
@@ -31,7 +31,7 @@ class MeetAutoAdmit {
   startObserving() {
     this.observer = new MutationObserver((mutations) => {
       if (!this.isEnabled) return;
-      
+
       mutations.forEach(() => {
         this.checkForWaitingParticipants();
       });
@@ -39,7 +39,7 @@ class MeetAutoAdmit {
 
     this.observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
 
     setInterval(() => {
@@ -50,10 +50,13 @@ class MeetAutoAdmit {
   }
 
   checkForWaitingParticipants() {
-    const admitButtons = document.querySelectorAll('[data-tooltip*="Admit"], [aria-label*="Admit"], button[jsname*="admit" i]');
-    const knockingDialog = document.querySelector('[data-promo-anchor-id="meet_messaging_knocking"]');
-    
-    if (knockingDialog || admitButtons.length > 0) {
+    // Check for join request notifications first
+    this.checkForJoinRequests();
+
+    const admitButtons = document.querySelectorAll(
+      'button[aria-label^="Admit"], [data-tooltip*="Admit"], [aria-label*="Admit"], button[jsname*="admit" i]'
+    );
+    if (admitButtons.length > 0) {
       setTimeout(() => {
         this.admitParticipants();
       }, this.admitDelay);
@@ -61,70 +64,108 @@ class MeetAutoAdmit {
   }
 
   admitParticipants() {
-    const admitAllButton = document.querySelector('button[jsname="r8qRAd"]');
-    if (admitAllButton) {
-      admitAllButton.click();
-      console.log('Auto-admitted all participants');
-      return;
+    let admitButtons = [];
+    const waitingIndicator = document.querySelector(
+      '[aria-label="Waiting to be admitted"]'
+    );
+
+    if (waitingIndicator) {
+      admitButtons = waitingIndicator.querySelectorAll(
+        'button[aria-label^="Admit"], [data-tooltip*="Admit"], [aria-label*="Admit"]'
+      );
     }
 
-    const admitButtons = document.querySelectorAll('[data-tooltip*="Admit"], [aria-label*="Admit"]');
-    admitButtons.forEach(button => {
+    admitButtons.forEach((button) => {
       if (this.shouldAdmitParticipant(button)) {
         button.click();
-        console.log('Auto-admitted participant');
       }
     });
   }
 
   shouldAdmitParticipant(button) {
     const participantElement = button.closest('[role="listitem"]');
-    if (!participantElement) return true;
+    if (!participantElement) return false;
 
-    const nameElement = participantElement.querySelector('[data-self-name], [jsname="YQoJzd"]');
-    if (!nameElement) return true;
-
-    const participantName = nameElement.textContent.trim();
+    const participantName =
+      participantElement.firstElementChild?.textContent?.trim() ||
+      participantElement.textContent.trim();
     const participantEmail = this.extractEmailFromName(participantName);
 
-    if (this.blacklistNames.some(name => 
-      participantName.toLowerCase().includes(name.toLowerCase()))) {
+    if (
+      this.blacklistNames.some((name) =>
+        participantName.toLowerCase().includes(name.toLowerCase())
+      )
+    ) {
       return false;
     }
 
     if (this.whitelistDomains.length > 0) {
-      return this.whitelistDomains.some(domain => 
-        participantEmail && participantEmail.endsWith(domain));
+      return this.whitelistDomains.some(
+        (domain) => participantEmail && participantEmail.endsWith(domain)
+      );
     }
 
     return true;
   }
 
   extractEmailFromName(name) {
-    const emailMatch = name.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/);
+    const emailMatch = name.match(
+      /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/
+    );
     return emailMatch ? emailMatch[0] : null;
   }
 
-  addUI() {
-    if (document.getElementById('auto-admit-toggle')) return;
+  checkForJoinRequests() {
+    const notifications = document.querySelectorAll(
+      '[data-key^="notification-"]'
+    );
 
-    const controlsContainer = document.querySelector('[data-allocation-index="3"]') || 
-                            document.querySelector('.VfPpkd-Bz112c-LgbsSe') ||
-                            document.querySelector('[role="toolbar"]');
-    
+    notifications.forEach((notification) => {
+      if (
+        notification.textContent.includes("Someone wants to join this call")
+      ) {
+        this.handleJoinRequest(notification);
+      }
+    });
+  }
+
+  handleJoinRequest(container) {
+    if (!container) return;
+
+    const buttons = container.querySelectorAll("button");
+
+    buttons.forEach((button) => {
+      const buttonText = button.textContent?.trim()?.toLowerCase();
+      if (buttonText === "view" || buttonText.includes("view")) {
+        console.log("Auto-clicking View button for join request");
+        button.click();
+      }
+    });
+  }
+
+  addUI() {
+    if (document.getElementById("auto-admit-toggle")) return;
+
+    const controlsContainer =
+      document.querySelector('[data-allocation-index="3"]') ||
+      document.querySelector(".VfPpkd-Bz112c-LgbsSe") ||
+      document.querySelector('[role="toolbar"]');
+
     if (!controlsContainer) {
       setTimeout(() => this.addUI(), 1000);
       return;
     }
 
-    const toggleButton = document.createElement('button');
-    toggleButton.id = 'auto-admit-toggle';
+    const toggleButton = document.createElement("button");
+    toggleButton.id = "auto-admit-toggle";
     toggleButton.innerHTML = `
-      <span class="auto-admit-icon">${this.isEnabled ? '🟢' : '🔴'}</span>
-      <span class="auto-admit-text">${this.isEnabled ? 'Auto-Admit ON' : 'Auto-Admit OFF'}</span>
+      <span class="auto-admit-icon">${this.isEnabled ? "🟢" : "🔴"}</span>
+      <span class="auto-admit-text">${
+        this.isEnabled ? "Auto-Admit ON" : "Auto-Admit OFF"
+      }</span>
     `;
     toggleButton.style.cssText = `
-      background: ${this.isEnabled ? '#34a853' : '#ea4335'};
+      background: ${this.isEnabled ? "#34a853" : "#ea4335"};
       color: white;
       border: none;
       border-radius: 4px;
@@ -137,7 +178,7 @@ class MeetAutoAdmit {
       gap: 4px;
     `;
 
-    toggleButton.addEventListener('click', () => {
+    toggleButton.addEventListener("click", () => {
       this.toggleAutoAdmit();
     });
 
@@ -147,21 +188,23 @@ class MeetAutoAdmit {
   async toggleAutoAdmit() {
     this.isEnabled = !this.isEnabled;
     await chrome.storage.sync.set({ enabled: this.isEnabled });
-    
-    const button = document.getElementById('auto-admit-toggle');
+
+    const button = document.getElementById("auto-admit-toggle");
     if (button) {
       button.innerHTML = `
-        <span class="auto-admit-icon">${this.isEnabled ? '🟢' : '🔴'}</span>
-        <span class="auto-admit-text">${this.isEnabled ? 'Auto-Admit ON' : 'Auto-Admit OFF'}</span>
+        <span class="auto-admit-icon">${this.isEnabled ? "🟢" : "🔴"}</span>
+        <span class="auto-admit-text">${
+          this.isEnabled ? "Auto-Admit ON" : "Auto-Admit OFF"
+        }</span>
       `;
-      button.style.background = this.isEnabled ? '#34a853' : '#ea4335';
+      button.style.background = this.isEnabled ? "#34a853" : "#ea4335";
     }
   }
 }
 
-if (window.location.hostname === 'meet.google.com') {
+if (window.location.hostname === "meet.google.com") {
   const autoAdmit = new MeetAutoAdmit();
-  
+
   chrome.storage.onChanged.addListener((changes) => {
     if (changes.enabled) {
       autoAdmit.isEnabled = changes.enabled.newValue;
