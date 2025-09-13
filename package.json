@@ -1,0 +1,36 @@
+{
+  "name": "meet-auto-admit-ext",
+  "version": "1.0.0",
+  "description": "Chrome extension to automatically admit participants to Google Meet",
+  "main": "manifest.json",
+  "scripts": {
+    "build": "echo 'No build process required for this extension'",
+    "package": "zip -r meet-auto-admit-ext.zip . -x '*.git*' 'node_modules/*' 'package-lock.json' '*.DS_Store*'",
+    "dev": "echo 'Load extension in Chrome Developer Mode'",
+    "lint": "echo 'No linting configured yet'",
+    "test": "echo 'No tests configured yet'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "google-meet",
+    "auto-admit",
+    "meeting",
+    "productivity",
+    "browser-extension"
+  ],
+  "author": "quangvo09",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/meet-auto-admit-ext.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/meet-auto-admit-ext/issues"
+  },
+  "homepage": "https://github.com/your-username/meet-auto-admit-ext#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}
