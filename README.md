@@ -11,6 +11,10 @@ A Chrome extension that automatically admits participants to Google Meet meeting
 - 📊 **Statistics**: Track auto-admit count and history
 - 🎨 **Clean UI**: Modern popup interface for settings
 
+## Screenshots
+
+<img width="400" height="682" alt="image" src="https://github.com/user-attachments/assets/7ddc8dbb-35ae-417a-8c55-3e24faa3e4f3" />
+
 ## Installation
 
 ### Manual Installation (Developer Mode)
